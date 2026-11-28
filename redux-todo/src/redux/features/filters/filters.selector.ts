@@ -4,4 +4,4 @@ export const selectFilters = (state: RootState) => state.filters;
 export const selectQuery = (state: RootState) => state.filters.query;
 export const selectPriorityFilter = (state: RootState) => state.filters.priority;
 export const selectStatusFilter = (state: RootState) => state.filters.status;
-export const selectSortMode = (state: RootState) => state.filters.sort;
+export const selectSortModeFilter = (state: RootState) => state.filters.sort;

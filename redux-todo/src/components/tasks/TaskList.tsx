@@ -1,3 +1,4 @@
+import { selectStatusFilter } from "@/redux/features/filters";
 import { TaskItem } from "./TaskItem";
 import { Card } from "@/components/ui/card";
 import { selectAllTasks, selectTotalCount } from "@/redux/features/tasks/tasks.selector";
@@ -13,6 +14,9 @@ export function TaskList({ onEdit }: IProps) {
   const total = useAppSelector(selectTotalCount);
   const isFiltering = false;
 
+  const status = useAppSelector(selectStatusFilter);
+  const filteredTasks = tasks.filter((item) => item.status === status);
+
   if (total === 0) {
     return (
       <Card className="flex flex-col items-center gap-2 px-6 py-12 text-center text-muted-foreground">
@@ -23,7 +27,7 @@ export function TaskList({ onEdit }: IProps) {
     );
   }
 
-  if (tasks.length === 0) {
+  if (filteredTasks.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-2 px-6 py-12 text-center text-muted-foreground">
         <FilterIcon className="size-8" />
@@ -39,7 +43,7 @@ export function TaskList({ onEdit }: IProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {tasks.map((task) => (
+      {filteredTasks.map((task) => (
         <TaskItem key={task.title} task={task} onEdit={onEdit} />
       ))}
     </div>
