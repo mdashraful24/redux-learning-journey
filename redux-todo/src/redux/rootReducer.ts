@@ -12,6 +12,7 @@ const storage = {
 const persistConfig = {
     key: "redux-store",
     storage,
+    whitelist: ["tasks", "filters"], // Specify which reducers to persist
 }
 
 export const combineReducer = combineReducers({
