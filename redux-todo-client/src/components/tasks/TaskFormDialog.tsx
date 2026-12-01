@@ -11,50 +11,58 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { addTask, PRIORITY_LABELS, selectTaskById, STATUS_LABELS, TASK_PRIORITIES, TASK_STATUS, taskFormDefaultValues, updateTask, type ITaskInput } from "@/redux/features/tasks";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { useEffect } from "react";
-import type { RootState } from "@/redux/store";
-import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-type TDialogMode = "edit" | "create";
+import {
+  defaultTaskFormValues,
+  PRIORITY_LABEL,
+  STATUS_LABEL,
+  TASK_PRIORITIES,
+  TASK_STATUS,
+  type ITaskInput,
+} from "@/redux/features/tasks";
 
-interface IProps {
+export type DialogMode = "create" | "edit";
+
+export interface IProps {
   open: boolean;
-  mode: TDialogMode;
-  onClose: () => void;
+  mode: DialogMode;
   editingId: string | null;
+  onClose: () => void;
 }
 
-export function TaskFormDialog({ open, mode, onClose, editingId }: IProps) {
-  const { register, handleSubmit, control, reset } = useForm<ITaskInput>();
-  const dispatch = useAppDispatch();
-  const editing = useAppSelector((state: RootState) => editingId ? selectTaskById(state, editingId) : undefined);
+export function TaskFormDialog({ open, mode, editingId, onClose }: IProps) {
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<ITaskInput>({
+    defaultValues: defaultTaskFormValues,
+  });
 
-  useEffect(() => {
-    if (!open) return;
-    if (mode === "edit" && editing) {
-      reset({
-        title: editing.title,
-        description: editing.description,
-        priority: editing.priority,
-        status: editing.status,
-      });
-    } else {
-      reset(taskFormDefaultValues);
-    }
-  }, [open, mode, editing, reset]);
+  // useEffect(() => {
+  //   if (!open) return;
+  //   if (mode === "edit" && editing) {
+  //     reset({
+  //       title: editing.title,
+  //       description: editing.description,
+  //       status: editing.status,
+  //       priority: editing.priority,
+  //     });
+  //   } else {
+  //     reset(defaultTaskFormValues);
+  //   }
+  // }, [open, mode, editing, reset]);
 
-  const onSubmit = (values: ITaskInput) => {
-    if (mode === "edit" && editingId) {
-      dispatch(updateTask({ id: editingId, change: values }));
-      toast.success("Task updated successfully");
-    } else {
-      dispatch(addTask(values));
-      toast.success("Task created successfully");
-    }
-    onClose();
+  const onSubmit = async (values: ITaskInput) => {
+    console.log(values);
   };
 
   return (
@@ -90,6 +98,9 @@ export function TaskFormDialog({ open, mode, onClose, editingId }: IProps) {
               {...register("title")}
               placeholder="What needs doing?"
             />
+            {errors.title ? (
+              <p className="text-xs text-destructive">{errors.title.message}</p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">
@@ -100,6 +111,11 @@ export function TaskFormDialog({ open, mode, onClose, editingId }: IProps) {
               {...register("description")}
               placeholder="Optional details…"
             />
+            {errors.description ? (
+              <p className="text-xs text-destructive">
+                {errors.description.message}
+              </p>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -114,13 +130,11 @@ export function TaskFormDialog({ open, mode, onClose, editingId }: IProps) {
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
-                      {
-                        TASK_STATUS.map(status => (
-                          <SelectItem key={status} value={status}>
-                            {STATUS_LABELS[status]}
-                          </SelectItem>
-                        ))
-                      }
+                      {TASK_STATUS.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {STATUS_LABEL[s]}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}
@@ -138,9 +152,9 @@ export function TaskFormDialog({ open, mode, onClose, editingId }: IProps) {
                       <SelectValue placeholder="Select priority" />
                     </SelectTrigger>
                     <SelectContent>
-                      {TASK_PRIORITIES.map((priority) => (
-                        <SelectItem key={priority} value={priority}>
-                          {PRIORITY_LABELS[priority]}
+                      {TASK_PRIORITIES.map((p) => (
+                        <SelectItem key={p} value={p}>
+                          {PRIORITY_LABEL[p]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -155,7 +169,7 @@ export function TaskFormDialog({ open, mode, onClose, editingId }: IProps) {
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button form="task-form" type="submit">
+          <Button form="task-form" type="submit" disabled={isSubmitting}>
             {mode === "edit" ? "Save changes" : "Create task"}
           </Button>
         </DialogFooter>

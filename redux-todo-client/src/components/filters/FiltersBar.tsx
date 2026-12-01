@@ -1,21 +1,41 @@
-import { SearchIcon, XIcon } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { SearchIcon, XIcon } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { PRIORITY_LABELS, STATUS_LABELS, TASK_PRIORITIES, TASK_STATUS } from "@/redux/features/tasks";
-import { changePriorityFilter, changeQuery, changeSortMode, changeStatusFilter, clearFilters, selectPriorityFilter, selectQuery, selectSortModeFilter, selectStatusFilter, type TSortMode } from "@/redux/features/filters";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+} from '@/components/ui/select';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import {
+  clearFilter,
+  changePriorityFilter,
+  changeQuery,
+  changeSortMode,
+  changeStatusFilter,
+} from '@/redux/features/filters/filters.slice';
+import {
+  selectIsFiltering,
+  selectPriorityFilter,
+  selectQuery,
+  selectSortMode,
+  selectStatusFilter,
+} from '@/redux/features/filters/filters.selectors';
+import type { TPriorityFilter, TSortMode, TStatusFilter } from '@/redux/features/filters/filters.types';
+import {
+  PRIORITY_LABEL,
+  STATUS_LABEL,
+  TASK_PRIORITIES,
+  TASK_STATUS,
+} from '@/redux/features/tasks';
 
 const SORT_LABEL: Record<TSortMode, string> = {
-  newest: "Newest first",
-  oldest: "Oldest first",
+  newest: 'Newest first',
+  oldest: 'Oldest first',
+  priority: 'By priority',
 };
 
 export function FiltersBar() {
@@ -23,33 +43,34 @@ export function FiltersBar() {
   const query = useAppSelector(selectQuery);
   const status = useAppSelector(selectStatusFilter);
   const priority = useAppSelector(selectPriorityFilter);
-  const sort = useAppSelector(selectSortModeFilter);
+  const sort = useAppSelector(selectSortMode);
+  const isFiltering = useAppSelector(selectIsFiltering);
 
   return (
     <Card className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
       <div className="relative flex-1">
         <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
+          value={query}
+          onChange={(e) => dispatch(changeQuery(e.target.value))}
           placeholder="Search tasks…"
           className="pl-9"
-          onChange={(e) => dispatch(changeQuery(e.target.value))}
-          value={query}
         />
       </div>
 
       <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
         <Select
           value={status}
-          onValueChange={(value) => dispatch(changeStatusFilter(value as typeof status))}
+          onValueChange={(v) => dispatch(changeStatusFilter(v as TStatusFilter))}
         >
-          <SelectTrigger className="min-w-30">
+          <SelectTrigger className="min-w-[7.5rem]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All statuses</SelectItem>
-            {TASK_STATUS.map((status) => (
-              <SelectItem key={status} value={status}>
-                {STATUS_LABELS[status]}
+            {TASK_STATUS.map((s) => (
+              <SelectItem key={s} value={s}>
+                {STATUS_LABEL[s]}
               </SelectItem>
             ))}
           </SelectContent>
@@ -57,33 +78,29 @@ export function FiltersBar() {
 
         <Select
           value={priority}
-          onValueChange={(value) => dispatch(changePriorityFilter(value as typeof priority))}
+          onValueChange={(v) => dispatch(changePriorityFilter(v as TPriorityFilter))}
         >
-          <SelectTrigger className="min-w-30">
+          <SelectTrigger className="min-w-[7.5rem]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All priorities</SelectItem>
-            {TASK_PRIORITIES.map((priority) => (
-              <SelectItem key={priority} value={priority}>
-                {PRIORITY_LABELS[priority]}
+            {TASK_PRIORITIES.map((p) => (
+              <SelectItem key={p} value={p}>
+                {PRIORITY_LABEL[p]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
-        <Select
-          value={sort}
-          onValueChange={(value) => dispatch(changeSortMode(value as typeof sort))}
-        >
-          <SelectTrigger className="min-w-30">
+        <Select value={sort} onValueChange={(v) => dispatch(changeSortMode(v as TSortMode))}>
+          <SelectTrigger className="min-w-[7.5rem]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All sorts</SelectItem>
-            {(Object.keys(SORT_LABEL) as TSortMode[]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {SORT_LABEL[key]}
+            {(Object.keys(SORT_LABEL) as TSortMode[]).map((s) => (
+              <SelectItem key={s} value={s}>
+                {SORT_LABEL[s]}
               </SelectItem>
             ))}
           </SelectContent>
@@ -93,7 +110,8 @@ export function FiltersBar() {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => dispatch(clearFilters())}
+        disabled={!isFiltering && sort === 'newest'}
+        onClick={() => dispatch(clearFilter())}
       >
         <XIcon className="size-4" /> Clear
       </Button>

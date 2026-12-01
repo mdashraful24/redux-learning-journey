@@ -1,6 +1,11 @@
 import { formatDistanceToNow } from "date-fns";
-import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
+import {
+  MoreHorizontalIcon,
+  PencilIcon,
+  Trash2Icon,
+  ExternalLinkIcon,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,10 +18,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  STATUS_LABEL,
+  TASK_STATUS,
+  type ITask,
+  type TTaskStatus,
+} from "@/redux/features/tasks";
 import { PriorityBadge } from "./PriorityBadge";
 import { cn } from "@/lib/utils";
-import { removeTask, STATUS_LABELS, TASK_STATUS, updateStatus, type ITask, type TTaskStatus } from "@/redux/features/tasks";
-import { useAppDispatch } from "@/redux/hooks";
 
 const STATUS_DOT: Record<TTaskStatus, string> = {
   pending: "bg-slate-400",
@@ -24,22 +33,20 @@ const STATUS_DOT: Record<TTaskStatus, string> = {
   done: "bg-emerald-500",
 };
 
-interface IProps {
+export interface IProps {
   task: ITask;
   onEdit: (id: string) => void;
 }
 
 export function TaskItem({ task, onEdit }: IProps) {
-  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
-  const handleStatusChange = (value: TTaskStatus) => {
-    dispatch(updateStatus({ id: task.id, status: value }));
-    toast.success("Task status updated", { description: task.title });
+  const handleStatusChange = async (value: string) => {
+    console.log(value);
   };
 
-  const handleDelete = () => {
-    dispatch(removeTask(task.id));
-    toast.warning("Task deleted", { description: task.title });
+  const handleDelete = async () => {
+    console.log("Deleted");
   };
 
   return (
@@ -54,7 +61,7 @@ export function TaskItem({ task, onEdit }: IProps) {
             )}
           />
           <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {STATUS_LABELS[task.status]}
+            {STATUS_LABEL[task.status]}
           </span>
           <span className="text-xs text-muted-foreground">·</span>
           <span className="text-xs text-muted-foreground">
@@ -96,11 +103,14 @@ export function TaskItem({ task, onEdit }: IProps) {
           >
             {TASK_STATUS.map((s) => (
               <DropdownMenuRadioItem key={s} value={s}>
-                {STATUS_LABELS[s]}
+                {STATUS_LABEL[s]}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => navigate(`/tasks/${task.id}`)}>
+            <ExternalLinkIcon className="size-4" /> View details
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => onEdit(task.id)}>
             <PencilIcon className="size-4" /> Edit
           </DropdownMenuItem>

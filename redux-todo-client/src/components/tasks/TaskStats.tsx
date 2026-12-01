@@ -1,40 +1,42 @@
 import { Card } from "@/components/ui/card";
-import { selectTaskStatus } from "@/redux/features/tasks";
-import { useAppSelector } from "@/redux/hooks";
 
 export function TaskStats() {
-  const stats = useAppSelector(selectTaskStatus);
+  const stats = {
+    total: 0,
+    byStatus: { pending: 0, "in-progress": 0, done: 0 },
+    byPriority: { high: 0, medium: 0, low: 0 },
+  };
 
   const items: Array<{ label: string; value: number; tone: string }> = [
-    { label: "Total", value: stats.total, tone: "text-foreground" },
+    { label: "Total", value: stats?.total ?? 0, tone: "text-foreground" },
     {
       label: "Pending",
-      value: stats.byStatus["pending"],
+      value: stats?.byStatus["pending"] ?? 0,
       tone: "text-slate-600 dark:text-slate-300",
     },
     {
       label: "In Progress",
-      value: stats.byStatus["in-progress"],
+      value: stats?.byStatus["in-progress"] ?? 0,
       tone: "text-blue-600 dark:text-blue-300",
     },
     {
       label: "Done",
-      value: stats.byStatus["done"],
+      value: stats?.byStatus["done"] ?? 0,
       tone: "text-emerald-600 dark:text-emerald-300",
     },
     {
       label: "High",
-      value: stats.byPriority.high,
+      value: stats?.byPriority["high"] ?? 0,
       tone: "text-red-600 dark:text-red-300",
     },
     {
       label: "Medium",
-      value: stats.byPriority.medium,
+      value: stats?.byPriority["medium"] ?? 0,
       tone: "text-amber-600 dark:text-amber-300",
     },
     {
       label: "Low",
-      value: stats.byPriority.low,
+      value: stats?.byPriority["low"] ?? 0,
       tone: "text-emerald-600 dark:text-emerald-300",
     },
   ];

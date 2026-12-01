@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Routes, Route } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -9,6 +10,7 @@ import {
 } from "@/components/tasks/TaskFormDialog";
 import { TaskStats } from "@/components/tasks/TaskStats";
 import { FiltersBar } from "@/components/filters/FiltersBar";
+import { TaskDetailPage } from "@/pages/TaskDetailPage";
 
 interface DialogState {
   open: boolean;
@@ -22,7 +24,7 @@ const CLOSED_DIALOG: DialogState = {
   editingId: null,
 };
 
-function App() {
+function HomePage() {
   const [dialog, setDialog] = useState<DialogState>(CLOSED_DIALOG);
 
   const openCreate = useCallback(() => {
@@ -38,7 +40,7 @@ function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="min-h-screen bg-background">
       <main className="container mx-auto max-w-3xl px-4 py-8 space-y-5">
         <header className="flex items-center justify-between gap-3">
           <div>
@@ -46,15 +48,13 @@ function App() {
               Redux Todo
             </h1>
             <p className="text-sm text-muted-foreground">
-              State managed using Redux Toolkit
+              RTK Query + MongoDB backend
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button size="sm" onClick={openCreate}>
-              <PlusIcon className="size-4" />
-              New Task
-            </Button>
-          </div>
+          <Button size="sm" onClick={openCreate}>
+            <PlusIcon className="size-4" />
+            New Task
+          </Button>
         </header>
 
         <TaskStats />
@@ -70,6 +70,15 @@ function App() {
       />
       <Toaster richColors position="bottom-right" />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/tasks/:id" element={<TaskDetailPage />} />
+    </Routes>
   );
 }
 
