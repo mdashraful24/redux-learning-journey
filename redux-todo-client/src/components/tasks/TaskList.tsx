@@ -1,5 +1,7 @@
 import { TaskItem } from "./TaskItem";
 import { Card } from "@/components/ui/card";
+import { useGetTasksQuery } from "@/redux/baseApi";
+import type { ITask } from "@/redux/features/tasks";
 import { ClipboardListIcon, FilterIcon } from "lucide-react";
 
 export interface TaskListProps {
@@ -7,18 +9,7 @@ export interface TaskListProps {
 }
 
 export function TaskList({ onEdit }: TaskListProps) {
-  const data = {
-    data: [],
-    pagination: {
-      total: 0,
-      totalPages: 0,
-      page: 0,
-      hasPrev: false,
-      hasNext: false,
-    },
-  };
-  const isFetching = false;
-  const isLoading = false;
+  const { data, isLoading, isFetching } = useGetTasksQuery(undefined);
 
   const tasks = data?.data ?? [];
   const pagination = data?.pagination;
@@ -55,7 +46,7 @@ export function TaskList({ onEdit }: TaskListProps) {
       <div
         className={`flex flex-col gap-3 transition-opacity ${isFetching ? "opacity-60" : ""}`}
       >
-        {tasks.map((task) => (
+        {tasks.map((task: ITask) => (
           <TaskItem key={task?.id} task={task} onEdit={onEdit} />
         ))}
       </div>

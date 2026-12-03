@@ -5,5 +5,16 @@ export const baseApi = createApi({
     baseQuery: fetchBaseQuery({
         baseUrl: import.meta.env.VITE_API_URL
     }),
-    endpoints: () => ({}),
+    endpoints: (build) => ({
+        getTasks: build.query({
+            query: () => ({
+                url: '/tasks',
+                method: 'GET'
+            }),
+        }),
+    }),
 });
+
+export const {
+    useGetTasksQuery
+} = baseApi;
