@@ -1,25 +1,19 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { formatDistanceToNow, format } from "date-fns";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PriorityBadge } from "@/components/tasks/PriorityBadge";
 import { STATUS_LABEL, type ITask } from "@/redux/features/tasks";
+import { useGetTaskByIdQuery } from "@/redux/baseApi";
 
 export function TaskDetailPage() {
   const navigate = useNavigate();
+  const { id } = useParams();
 
-  const task: ITask = {
-    id: "asdfasdfa9s7d86fasdf76a5",
-    title: "Test",
-    description: "Test",
-    priority: "medium",
-    status: "pending",
-    createdAt: 1111111111111,
-    updatedAt: 1111111111111,
-  };
-  const isLoading = false;
-  const isError = false;
+  const { data: task, isLoading, isError } = useGetTaskByIdQuery(id, {
+    skip: !id,
+  });
 
   if (isLoading) {
     return (
@@ -64,7 +58,7 @@ export function TaskDetailPage() {
               <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Status
               </span>
-              <span>{STATUS_LABEL[task.status]}</span>
+              <span>{STATUS_LABEL[(task as ITask).status]}</span>
             </div>
             <div className="flex flex-col gap-0.5">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useForm, Controller } from "react-hook-form";
 import {
   Dialog,
@@ -27,6 +28,8 @@ import {
   TASK_STATUS,
   type ITaskInput,
 } from "@/redux/features/tasks";
+import { useCreateTaskMutation } from "@/redux/baseApi";
+import { toast } from "sonner";
 
 export type DialogMode = "create" | "edit";
 
@@ -47,6 +50,8 @@ export function TaskFormDialog({ open, mode, editingId, onClose }: IProps) {
     defaultValues: defaultTaskFormValues,
   });
 
+  const [createTask] = useCreateTaskMutation();
+
   // useEffect(() => {
   //   if (!open) return;
   //   if (mode === "edit" && editing) {
@@ -62,7 +67,16 @@ export function TaskFormDialog({ open, mode, editingId, onClose }: IProps) {
   // }, [open, mode, editing, reset]);
 
   const onSubmit = async (values: ITaskInput) => {
-    console.log(values);
+    try {
+      const res = await createTask(values).unwrap();
+
+      if (res.id) {
+        toast.success("Task created successfully!");
+        onClose();
+      }
+    } catch (err) {
+      console.log("Something went wrong!");
+    }
   };
 
   return (
