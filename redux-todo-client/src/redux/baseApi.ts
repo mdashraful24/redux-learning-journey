@@ -5,11 +5,13 @@ export const baseApi = createApi({
     baseQuery: fetchBaseQuery({
         baseUrl: import.meta.env.VITE_API_URL
     }),
+    tagTypes: ["Tasks"],
     // Global level use case (not appropriate)
     // refetchOnfocus: true,
     endpoints: (build) => ({
         getTasks: build.query({
             query: () => ({ url: '/tasks' }),
+            providesTags: ["Tasks"],
         }),
         getTaskById: build.query({
             // query: (id) => `/tasks/${id}`,
@@ -19,6 +21,7 @@ export const baseApi = createApi({
             query: (body) => ({
                 url: '/tasks', method: 'POST', body
             }),
+            invalidatesTags: ["Tasks"],
         }),
     }),
 });
