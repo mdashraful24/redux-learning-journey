@@ -28,8 +28,9 @@ import {
   TASK_STATUS,
   type ITaskInput,
 } from "@/redux/features/tasks";
-import { useCreateTaskMutation } from "@/redux/baseApi";
+import { useCreateTaskMutation, useGetTaskByIdQuery, useUpdateTaskMutation } from "@/redux/baseApi";
 import { toast } from "sonner";
+import { useEffect } from "react";
 
 export type DialogMode = "create" | "edit";
 
@@ -44,39 +45,56 @@ export function TaskFormDialog({ open, mode, editingId, onClose }: IProps) {
   const {
     register,
     handleSubmit,
+    reset,
     control,
     formState: { errors, isSubmitting },
   } = useForm<ITaskInput>({
     defaultValues: defaultTaskFormValues,
   });
 
-  const [createTask] = useCreateTaskMutation();
+  const { data: editing } = useGetTaskByIdQuery(editingId, {
+    skip: !editingId || mode !== "edit",
+  });
 
-  // useEffect(() => {
-  //   if (!open) return;
-  //   if (mode === "edit" && editing) {
-  //     reset({
-  //       title: editing.title,
-  //       description: editing.description,
-  //       status: editing.status,
-  //       priority: editing.priority,
-  //     });
-  //   } else {
-  //     reset(defaultTaskFormValues);
-  //   }
-  // }, [open, mode, editing, reset]);
+  const [createTask] = useCreateTaskMutation();
+  const [updateTask] = useUpdateTaskMutation();
+
+  useEffect(() => {
+    if (!open) return;
+    if (mode === "edit" && editing) {
+      reset({
+        title: editing.title,
+        description: editing.description,
+        status: editing.status,
+        priority: editing.priority,
+      });
+    } else {
+      reset(defaultTaskFormValues);
+    }
+  }, [open, mode, editing, reset]);
 
   const onSubmit = async (values: ITaskInput) => {
     try {
-      const res = await createTask(values).unwrap();
+      if (mode === "edit" && editingId) {
+        const res = await updateTask({ id: editingId, change: values }).unwrap();
 
-      onClose();
+        if (res.id) {
+          toast.success("Task updated successfully!");
+          onClose();
+        }
+      } else {
+        const res = await createTask(values).unwrap();
 
-      if (res.id) {
-        toast.success("Task created successfully!");
+        if (res.id) {
+          toast.success("Task created successfully!");
+          onClose();
+        }
       }
-    } catch (err) {
-      console.log("Something went wrong!");
+    } catch {
+      toast.error("Something went wrong", {
+        description: "Please try again later."
+      }
+      );
     }
   };
 
