@@ -5,6 +5,8 @@ export const baseApi = createApi({
     baseQuery: fetchBaseQuery({
         baseUrl: import.meta.env.VITE_API_URL
     }),
+    // Global level use case (not appropriate)
+    // refetchOnfocus: true,
     endpoints: (build) => ({
         getTasks: build.query({
             query: () => ({ url: '/tasks' }),

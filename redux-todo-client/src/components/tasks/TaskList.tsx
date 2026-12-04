@@ -9,7 +9,11 @@ export interface TaskListProps {
 }
 
 export function TaskList({ onEdit }: TaskListProps) {
-  const { data, isLoading, isFetching } = useGetTasksQuery(undefined);
+  const { data, isLoading, isFetching } = useGetTasksQuery(undefined, {
+    // pollingInterval: 30000,
+    // refetchOnMountOrArgChange: true,
+    // refetchOnFocus: true,
+  });
 
   const tasks = data?.data ?? [];
   const pagination = data?.pagination;

@@ -70,9 +70,10 @@ export function TaskFormDialog({ open, mode, editingId, onClose }: IProps) {
     try {
       const res = await createTask(values).unwrap();
 
+      onClose();
+
       if (res.id) {
         toast.success("Task created successfully!");
-        onClose();
       }
     } catch (err) {
       console.log("Something went wrong!");
