@@ -1,7 +1,9 @@
 import { TaskItem } from "./TaskItem";
 import { Card } from "@/components/ui/card";
 import { useGetTasksQuery } from "@/redux/baseApi";
+import { selectFilters } from "@/redux/features/filters/filters.selectors";
 import type { ITask } from "@/redux/features/tasks";
+import { useAppSelector } from "@/redux/hooks";
 import { ClipboardListIcon, FilterIcon } from "lucide-react";
 
 export interface TaskListProps {
@@ -9,7 +11,11 @@ export interface TaskListProps {
 }
 
 export function TaskList({ onEdit }: TaskListProps) {
-  const { data, isLoading, isFetching } = useGetTasksQuery(undefined, {
+  const filter = useAppSelector(selectFilters);
+
+  const { data, isLoading, isFetching } = useGetTasksQuery({
+    ...filter, limit: 10
+  }, {
     // pollingInterval: 30000,
     // refetchOnMountOrArgChange: true,
     // refetchOnFocus: true,

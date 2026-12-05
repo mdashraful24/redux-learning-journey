@@ -1,5 +1,24 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { ITask, ITaskInput } from './features/tasks';
+import type { IFilterStatus } from './features/filters';
+
+interface IPagination {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+}
+
+interface ITaskResponse {
+    data: ITask[];
+    pagination: IPagination;
+}
+
+interface ITaskParams extends IFilterStatus {
+    limit: number;
+}
 
 export const baseApi = createApi({
     reducerPath: 'baseApi',
@@ -10,8 +29,8 @@ export const baseApi = createApi({
     // Global level use case (not appropriate)
     // refetchOnfocus: true,
     endpoints: (build) => ({
-        getTasks: build.query<ITask[], undefined>({
-            query: () => ({ url: '/tasks' }),
+        getTasks: build.query<ITaskResponse, ITaskParams>({
+            query: (params) => ({ url: '/tasks', params }),
             providesTags: ["Tasks"],
         }),
         getTaskById: build.query<ITask, string | null>({
