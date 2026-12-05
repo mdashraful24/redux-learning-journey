@@ -3,14 +3,40 @@ import { Card } from "@/components/ui/card";
 import { useGetTasksQuery } from "@/redux/baseApi";
 import { selectFilters } from "@/redux/features/filters/filters.selectors";
 import type { ITask } from "@/redux/features/tasks";
-import { useAppSelector } from "@/redux/hooks";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { ClipboardListIcon, FilterIcon } from "lucide-react";
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink } from "../ui/pagination";
+import { pageChanged } from "@/redux/features/filters";
 
 export interface TaskListProps {
   onEdit: (id: string) => void;
 }
 
+const getPageNumbers = (current: number, totalPages: number) => {
+  const pages: ("*" | number)[] = [1];
+
+  if (current > 3) {
+    pages.push("*");
+  }
+
+  const start = Math.max(2, current - 1);
+  const end = Math.min(totalPages - 1, current + 1);
+
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+
+  if (current < totalPages - 2) {
+    pages.push("*");
+  }
+
+  pages.push(totalPages);
+
+  return pages;
+}
+
 export function TaskList({ onEdit }: TaskListProps) {
+  const dispatch = useAppDispatch();
   const filter = useAppSelector(selectFilters);
 
   const { data, isLoading, isFetching } = useGetTasksQuery({
@@ -23,6 +49,9 @@ export function TaskList({ onEdit }: TaskListProps) {
 
   const tasks = data?.data ?? [];
   const pagination = data?.pagination;
+
+  const current = pagination?.page || 1;
+  const totalPages = pagination?.totalPages || 1;
 
   if (isLoading) {
     return (
@@ -60,6 +89,48 @@ export function TaskList({ onEdit }: TaskListProps) {
           <TaskItem key={task?.id} task={task} onEdit={onEdit} />
         ))}
       </div>
+      {
+        pagination && totalPages > 1 && (
+          <Pagination className="text-foreground">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationLink
+                  onClick={() => current > 1 && dispatch(pageChanged(current - 1))}
+                  aria-disabled={current === 1}
+                >
+                  Previous
+                </PaginationLink>
+              </PaginationItem>
+
+              {getPageNumbers(current, totalPages).map((page) => (
+                page === "*" ? (
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                ) : (
+                  <PaginationItem key={page}>
+                    <PaginationLink
+                      isActive={current === page}
+                      onClick={() => dispatch(pageChanged(page))}
+                    >
+                      {page}
+                    </PaginationLink>
+                  </PaginationItem>
+                )
+              ))}
+
+              <PaginationItem>
+                <PaginationLink
+                  onClick={() => current < totalPages && dispatch(pageChanged(current + 1))}
+                  aria-disabled={current === totalPages}
+                >
+                  Next
+                </PaginationLink>
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )
+      }
     </div>
   );
 }
