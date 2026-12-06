@@ -6,171 +6,129 @@
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![Bun](https://img.shields.io/badge/Bun-1.2+-FBF0DF?logo=bun&logoColor=black)](https://bun.sh/)
 
-A practical learning repository for modern React and Redux Toolkit development. It progresses from a small typed counter to a complete todo application with feature-based state organization, memoized selectors, browser persistence, filtering, sorting, validation-ready forms, and reusable UI components.
+A practical repository for learning React, Redux Toolkit, RTK Query, local persistence, and full-stack todo application architecture.
 
-The repository contains two independent Vite applications:
-
-| Project | Level | Main learning focus |
-| --- | --- | --- |
-| [`basic-concepts`](./basic-concepts) | Beginner | Store setup, slices, actions, typed hooks, selectors, and dispatch |
-| [`redux-todo`](./redux-todo) | Intermediate | Feature architecture, derived state, persistence, forms, filtering, and sorting |
+The repository progresses from a typed counter to browser-persisted Redux state and then to an API-backed Express and MongoDB application.
 
 ## Table of Contents
 
 - [Projects](#projects)
-- [What You Will Learn](#what-you-will-learn)
+- [Learning Path](#learning-path)
 - [Technology Stack](#technology-stack)
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
 - [Repository Structure](#repository-structure)
-- [Available Commands](#available-commands)
-- [Application Architecture](#application-architecture)
-- [Data and Persistence](#data-and-persistence)
-- [Development Guide](#development-guide)
+- [Architecture Overview](#architecture-overview)
+- [Commands](#commands)
+- [Environment Configuration](#environment-configuration)
+- [Development Notes](#development-notes)
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [License](#license)
 
----
-
 ## Projects
 
-### 1. Basic Concepts
+| Project | Type | Main Learning Focus |
+| --- | --- | --- |
+| [`basic-concepts`](./basic-concepts/) | React + Redux client | Store setup, slices, actions, reducers, typed hooks, and selectors |
+| [`redux-todo-local`](./redux-todo-local/) | React + Redux client | Feature slices, derived state, filtering, sorting, browser persistence |
+| [`redux-todo-client`](./redux-todo-client/) | React + RTK Query client | API cache state, server-side filtering, pagination, and routing |
+| [`redux-todo-server`](./redux-todo-server/) | Express + MongoDB API | REST routes, Mongoose models, Zod validation, and aggregation |
 
-The basic project introduces the Redux Toolkit mental model using a counter.
+### Basic Concepts
+
+An introductory counter application that demonstrates the core Redux data flow:
 
 ```text
-Component --> Dispatch an action --> Reducer updates state --> Component re-renders
+Component -> dispatch(action) -> reducer -> Redux state -> React re-render
 ```
 
-Its responsibilities include:
+See [`basic-concepts/README.md`](./basic-concepts/README.md).
 
-- Configuring the Redux store
-- Creating a `createSlice` state module
-- Defining typed actions and reducer cases
-- Reading state through `useAppSelector`
-- Updating state through `useAppDispatch`
-- Exporting inferred `RootState` and `AppDispatch` types
-- Preventing the counter from decreasing below zero
+### Local Todo
 
-Run it:
+A complete browser-only todo application with Redux-managed tasks and filters.
 
-```powershell
-cd basic-concepts
-bun install
-bun run dev
+It uses `redux-persist` to save tasks and filter preferences under the `redux-store` localStorage key.
+
+See [`redux-todo-local/README.md`](./redux-todo-local/README.md).
+
+### Todo Client
+
+A React client that consumes the Express API through RTK Query.
+
+It combines Redux filter state with server-side searching, filtering, sorting, pagination, and task detail routes.
+
+See [`redux-todo-client/README.md`](./redux-todo-client/README.md).
+
+### Todo Server
+
+An Express and MongoDB REST API for creating, listing, updating, and deleting tasks.
+
+The server also exposes task statistics and validates request data with Zod.
+
+See [`redux-todo-server/README.md`](./redux-todo-server/README.md).
+
+## Learning Path
+
+The recommended order is:
+
+1. **Basic concepts** - learn the Redux store, slice, action, reducer, and typed hook model.
+2. **Local todo** - split application state into features and derive filtered, sorted, and aggregate views.
+3. **Todo server** - add MongoDB persistence and REST API validation.
+4. **Todo client** - replace local state management with RTK Query API state and server-backed operations.
+
+```text
+Redux fundamentals
+        |
+        v
+Feature slices and persistence
+        |
+        v
+REST API with MongoDB
+        |
+        v
+RTK Query client integration
 ```
-
-See the project-level documentation in [`basic-concepts/README.md`](./basic-concepts/README.md).
-
-### 2. Redux Todo
-
-The todo project demonstrates a realistic client-side application state design.
-
-It includes:
-
-- Creating, editing, completing, and deleting tasks
-- Pending, in-progress, and done workflow states
-- Low, medium, and high priorities
-- Text search across titles and descriptions
-- Combined status and priority filters
-- Newest-first and oldest-first sorting
-- Global task statistics independent of the active filters
-- Browser persistence with `redux-persist`
-- Rehydration before the application UI is displayed
-- Redux Toolkit selectors for derived state
-- Radix/shadcn-style accessible UI components
-- Toast feedback for task operations
-- Relative timestamps with `date-fns`
-
-Run it:
-
-```powershell
-cd redux-todo
-bun install
-bun run dev
-```
-
-See the complete project guide in [`redux-todo/README.md`](./redux-todo/README.md).
-
----
-
-## What You Will Learn
-
-This repository is designed to teach Redux progressively rather than as isolated concepts.
-
-### Redux fundamentals
-
-- Store configuration
-- State shape design
-- Reducers and immutable update behavior
-- Action creators generated by slices
-- Dispatching actions from components
-- Typed selector functions
-- Typed Redux hooks
-- Redux Toolkit `configureStore`
-
-### Redux Toolkit patterns
-
-- Feature-based slice organization
-- `createSlice` and `createSelector`
-- Normal reducer and selector separation
-- Inferred state and dispatch types
-- Redux middleware configuration
-- Redux DevTools configuration
-- LocalStorage persistence and rehydration
-
-### React integration
-
-- Provider setup
-- Component subscriptions
-- Local versus Redux-managed state
-- Memoized derived state
-- Dialog and form state
-- Accessible UI primitives
-- Loading and empty states
-
----
 
 ## Technology Stack
 
-| Area | Technology |
+| Area | Technologies |
 | --- | --- |
 | UI | React 19 |
 | Language | TypeScript |
-| State management | Redux Toolkit, React Redux |
+| Redux | Redux Toolkit, React Redux |
+| API state | RTK Query |
 | Persistence | redux-persist |
-| Build tool | Vite |
-| Package manager | Bun |
+| Routing | React Router |
+| Forms | React Hook Form |
+| Validation | Zod |
 | Styling | Tailwind CSS 4 |
 | UI primitives | Radix UI and shadcn-style components |
-| Forms | React Hook Form |
-| Schema tools | Zod and `@hookform/resolvers` |
 | Notifications | Sonner |
-| Icons | Lucide React |
 | Dates | date-fns |
-
-> The basic counter project uses the common core stack. The todo project additionally includes persistence, forms, validation tooling, notifications, and date utilities.
-
----
+| Icons | Lucide React |
+| Client build | Vite |
+| Server framework | Express 5 |
+| Database | MongoDB and Mongoose |
+| Package manager | Bun |
 
 ## Prerequisites
 
-Before running a project, install:
+Install:
 
 - [Git](https://git-scm.com/)
 - [Bun](https://bun.sh/) 1.2 or newer
+- [MongoDB](https://www.mongodb.com/) or MongoDB Atlas for the full-stack projects
 
-The applications use the Bun lockfile already stored in each project. Node.js is not required for the documented Bun workflow.
-
-Verify your setup:
+Verify Bun:
 
 ```powershell
-git --version
 bun --version
+git --version
 ```
 
----
+Each project maintains its own `bun.lock` and `package.json`. There is no root package workspace.
 
 ## Quick Start
 
@@ -181,9 +139,9 @@ git clone https://github.com/mdashraful24/redux-learning-journey.git
 cd redux-learning-journey
 ```
 
-Choose one project:
+Stop the current Vite or server process before starting another project.
 
-### Basic counter
+### Run the counter
 
 ```powershell
 cd basic-concepts
@@ -191,19 +149,41 @@ bun install
 bun run dev
 ```
 
-### Todo application
+### Run the browser-only todo
 
 ```powershell
-cd redux-todo
+cd redux-todo-local
 bun install
 bun run dev
 ```
 
-Bun will start Vite and print the local development URL. Open that URL in a browser, normally [http://localhost:5173](http://localhost:5173).
+### Run the API and client
 
-To switch projects, stop the current server with `Ctrl+C`, return to the repository root, and enter the other project directory.
+Start the API in the first terminal:
 
----
+```powershell
+cd redux-todo-server
+bun install
+Copy-Item .env.example .env
+bun run dev
+```
+
+Configure the MongoDB connection and CORS origin in `.env`, then start the client in a second terminal:
+
+```powershell
+cd redux-todo-client
+bun install
+bun run dev
+```
+
+The normal development ports are:
+
+| Application | URL |
+| --- | --- |
+| Vite projects | `http://localhost:5173` |
+| Express API | `http://localhost:5000` |
+
+Vite may select another port if `5173` is unavailable.
 
 ## Repository Structure
 
@@ -211,219 +191,206 @@ To switch projects, stop the current server with `Ctrl+C`, return to the reposit
 redux-learning-journey/
 ├── README.md
 ├── basic-concepts/
-│   ├── README.md
-│   ├── package.json
-│   ├── bun.lock
-│   ├── index.html
-│   └── src/
-│       ├── App.tsx
-│       ├── main.tsx
-│       ├── components/ui/
-│       └── redux/
-│           ├── hooks.ts
-│           ├── store.ts
-│           └── counter/
-│               └── counterSlice.ts
-└── redux-todo/
-    ├── README.md
-    ├── package.json
-    ├── bun.lock
-    ├── index.html
-    └── src/
-        ├── App.tsx
-        ├── main.tsx
-        ├── components/
-        │   ├── filters/
-        │   ├── tasks/
-        │   └── ui/
-        ├── lib/
-        └── redux/
-            ├── hooks.ts
-            ├── store.ts
-            ├── rootReducer.ts
-            ├── features/
-            │   ├── tasks/
-            │   └── filters/
-            └── middlewares/
-                └── logger.middleware.ts
+│   ├── src/
+│   │   ├── redux/
+│   │   └── components/
+│   └── README.md
+├── redux-todo-local/
+│   ├── src/
+│   │   ├── redux/
+│   │   └── components/
+│   └── README.md
+├── redux-todo-client/
+│   ├── src/
+│   │   ├── redux/
+│   │   ├── components/
+│   │   └── pages/
+│   └── README.md
+└── redux-todo-server/
+    ├── src/
+    │   ├── controllers/
+    │   ├── models/
+    │   ├── routes/
+    │   └── schemas/
+    └── README.md
 ```
 
-Both applications use the `@/` import alias for source files in `redux-todo/src/`.
+## Architecture Overview
 
----
+### Redux counter
 
-## Available Commands
+The counter is the simplest state example:
 
-Run these commands from inside either project directory.
+- `configureStore` creates the store.
+- `createSlice` owns the counter state and actions.
+- Typed hooks read state and dispatch actions.
+- Components subscribe through React Redux.
+
+### Local todo
+
+The local todo application separates state into feature slices:
+
+```text
+Root state
+├── tasks    -> task records and mutations
+└── filters  -> query, status, priority, and sort
+```
+
+Selected state is derived with Redux Toolkit selectors. `redux-persist` stores both slices in browser `localStorage`.
+
+### Full-stack todo
+
+The full-stack architecture divides server state from local UI state:
+
+```text
+React UI
+   |
+   +--> Redux filters slice
+   |
+   +--> RTK Query --> Express API --> MongoDB
+                          |
+                          +--> Zod validation
+                          +--> Mongoose model
+```
+
+RTK Query owns API loading, caching, mutations, and invalidation. The filters slice owns list controls. The Express server owns MongoDB operations and response serialization.
+
+## Commands
+
+Commands for all Vite projects:
 
 | Command | Description |
 | --- | --- |
 | `bun run dev` | Start the Vite development server |
-| `bun run build` | Run the TypeScript project build and generate `dist/` |
-| `bun run lint` | Run ESLint across the project |
-| `bun run preview` | Serve the completed production build locally |
+| `bun run build` | Type-check and create a production build |
+| `bun run lint` | Run ESLint |
+| `bun run preview` | Preview the production build |
 
-Typical production workflow:
+Server commands:
+
+| Command | Description |
+| --- | --- |
+| `bun run dev` | Run the server with `tsx` watch mode |
+| `bun run build` | Compile TypeScript to `dist/` |
+| `bun run start` | Run the compiled server |
+
+Run commands inside the project directory. A typical client check is:
 
 ```powershell
 bun run lint
 bun run build
-bun run preview
 ```
 
-The `redux-todo` project does not currently define an automated test script.
+## Environment Configuration
 
----
+The API client uses `VITE_API_URL`:
 
-## Application Architecture
+```dotenv
+VITE_API_URL=http://localhost:5000/api
+```
 
-### Basic counter data flow
+Place it in `redux-todo-client/.env.local`.
 
-The counter application keeps a numeric value in a single slice:
+The server uses values documented in [`redux-todo-server/.env.example`](./redux-todo-server/.env.example):
 
-1. `useAppSelector` reads the value from `state.counter.value`.
-2. A UI event dispatches `increment()`, `decrement()`, or `incrementByValue(number)`.
-3. `counterSlice` receives the action and updates state.
-4. React Redux notifies subscribed components.
-5. The counter view re-renders with the new value.
+```dotenv
+MONGODB_URL="mongodb+srv://<username>:<password>@<cluster>/<database>?retryWrites=true&w=majority"
+FRONTEND_URL="http://localhost:5173"
+PORT=5000
+```
 
-The reducer prevents decrements below `0`.
+Restart Vite or the server after changing environment values.
 
-### Todo feature architecture
+Do not commit database credentials or real `.env` files.
 
-The todo application divides Redux state into independent features:
+## Development Notes
+
+### Redux conventions
+
+- Use `configureStore` instead of manually creating a store.
+- Keep shared state in Redux feature slices.
+- Keep temporary dialog and form interaction state in React where appropriate.
+- Use typed `RootState` and `AppDispatch` hooks.
+- Export selector functions for derived state.
+- Copy arrays before sorting them.
+- Use Redux Toolkit immutable update behavior instead of mutating state directly.
+
+### Shared task model
+
+Across the todo projects, a task contains:
 
 ```text
-Root reducer
-├── tasks     -> task records and task mutations
-└── filters   -> search, status, priority, and sort preferences
+id
+title
+description
+status: pending | in-progress | done
+priority: low | medium | high
+createdAt
+updatedAt
 ```
 
-#### Tasks feature
+The local project stores JavaScript timestamps as milliseconds. The server stores Mongoose `Date` values and serializes them to millisecond timestamps.
 
-Each task contains:
+### Current implementation status
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `string` | Unique task identifier generated with Redux Toolkit `nanoid` |
-| `title` | `string` | Task name, trimmed when created |
-| `description` | `string` | Optional task details, trimmed when created |
-| `status` | `pending \| in-progress \| done` | Current workflow state |
-| `priority` | `low \| medium \| high` | Task priority |
-| `createdAt` | `number` | Unix timestamp in milliseconds |
-| `updatedAt` | `number` | Last update timestamp in milliseconds |
-
-The tasks slice supports add, update, status change, and remove operations. Missing task IDs are safely ignored.
-
-#### Filters feature
-
-The filters slice stores the active:
-
-- Search query
-- Status filter
-- Priority filter
-- Sort mode
-
-The visible task list is derived with memoized selectors. It first applies priority and status filters, then performs text search and finally sorts a copied array so stored task order is not mutated.
-
----
-
-## Data and Persistence
-
-The todo application persists its Redux state in browser `localStorage` with `redux-persist`.
-
-- The persisted key is `redux-store`.
-- The `tasks` and `filters` slices are whitelisted for persistence.
-- The UI waits for persisted state to rehydrate before rendering.
-- State is local to the browser origin and user profile.
-- The application does not currently use an API or database.
-- Clearing site data removes the saved application state.
-
-The search is case-insensitive with respect to the query because the query is trimmed and lowercased. Task text is not normalized before matching.
-
-The project includes a Redux logger middleware file, but it is not currently registered in the store.
-
----
-
-## Development Guide
-
-### Add typed state access
-
-Use the exported typed hooks instead of the default React Redux hooks:
-
-```tsx
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-
-const dispatch = useAppDispatch();
-const tasks = useAppSelector(selectAllTasks);
-```
-
-### Add a new todo action
-
-A reducer change normally follows this sequence:
-
-1. Define or update the feature type.
-2. Add the reducer case to the slice.
-3. Export the generated action.
-4. Create or update a selector if derived state is required.
-5. Dispatch the action from the relevant component.
-6. Verify the behavior and run lint/build commands.
-
-### Keep state and UI concerns separate
-
-- Put shared application data in Redux.
-- Keep temporary dialog, form, and interaction state in React components.
-- Use selectors for derived collections and statistics.
-- Avoid mutating state directly; let Redux Toolkit reducer methods produce immutable updates.
-
----
+- The counter and local todo projects are complete browser applications.
+- The local todo supports persisted tasks, filters, sorting, statistics, editing, status changes, and deletion.
+- The API server supports CRUD, search, filters, sorting, pagination, and statistics.
+- The API client supports the task list, create/edit dialogs, filters, pagination, and detail route.
+- The API client's task status and delete menu actions are currently placeholders.
+- The API client's task statistics card is currently a static placeholder and is not yet connected to `/api/tasks/stats`.
 
 ## Troubleshooting
 
 ### Vite port is already in use
 
-Stop the running server with `Ctrl+C`, then start it again. Vite may automatically choose another available port.
+Stop the running process with `Ctrl+C`. Vite will continue on another port if available; restart the API client with a matching port only if CORS is restricted.
 
-### Dependencies are missing
+### Dependencies do not install
 
-Run dependency installation in the project you want to use:
+Run `bun install` inside the project you intend to use. This repository does not provide a shared root install.
 
-```powershell
-bun install
-```
+### The API client cannot reach the server
 
-Do not install dependencies from the repository root unless a root `package.json` is added later.
+Verify:
+
+- The Express server is running.
+- `VITE_API_URL` includes `/api`.
+- `FRONTEND_URL` matches the Vite origin.
+- MongoDB connected successfully.
+
+### Persisted local state appears stale
+
+Open browser developer tools, inspect Local Storage for the current origin, and remove the `redux-store` key.
+
+### MongoDB connection fails
+
+Verify `MONGODB_URL`, MongoDB credentials, network access, and Atlas IP allow-list settings.
 
 ### TypeScript or build errors
 
-Run the following to identify the first actionable failure:
+Run the smallest relevant check:
 
 ```powershell
 bun run lint
 bun run build
 ```
 
-### Persisted data appears stale
-
-Open the browser developer tools, inspect `Local Storage` for the current origin, and remove the `redux-store` key if you need to reset the todo state.
-
----
+No automated test script is currently defined across the projects.
 
 ## Contributing
-
-Contributions are welcome.
 
 Before submitting a change:
 
 1. Create a focused branch.
-2. Keep changes limited to the project and concepts being improved.
-3. Follow the existing TypeScript, Redux, and component patterns.
-4. Run `bun run lint` and `bun run build`.
-5. Describe the Redux state or UI behavior affected by the change.
+2. Keep changes within the relevant project.
+3. Follow existing TypeScript and Redux patterns.
+4. Use typed Redux hooks and selector functions.
+5. Run `bun run lint` and `bun run build` in affected client projects.
+6. Build the server with `bun run build`.
+7. Document behavior changes in the relevant project README.
 
-Suggested contributions include clearer examples, additional Redux scenarios, tests, accessibility improvements, documentation corrections, and polished responsive layouts.
-
----
+Useful contributions include tests, validation improvements, accessibility improvements, API error handling, pagination fixes, and clearer Redux examples.
 
 ## License
 
